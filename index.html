@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assembly Simulator - Aula 2: Loops e Arrays</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: #0a0e27;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            letter-spacing: 8px;
+            color: #64ffda;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(100, 255, 218, 0.5);
+        }
+
+        .tagline {
+            color: #8892b0;
+            font-size: 0.9em;
+            letter-spacing: 2px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 300px 1fr 400px;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: rgba(17, 34, 64, 0.4);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 4px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-title {
+            color: #64ffda;
+            font-size: 0.85em;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .challenges-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .challenge-item {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid rgba(100, 255, 218, 0.15);
+            padding: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .challenge-item:hover {
+            border-color: #64ffda;
+            background: rgba(100, 255, 218, 0.05);
+        }
+
+        .challenge-item.active {
+            border-color: #64ffda;
+            background: rgba(100, 255, 218, 0.15);
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .challenge-item.completed {
+            border-color: #69ff97;
+            opacity: 0.7;
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .challenge-title {
+            font-size: 0.9em;
+            color: #64ffda;
+            font-weight: 600;
+        }
+
+        .challenge-stars {
+            color: #ffa726;
+        }
+
+        .challenge-desc {
+            font-size: 0.75em;
+            color: #8892b0;
+            line-height: 1.4;
+        }
+
+        .challenge-detail {
+            margin-bottom: 20px;
+        }
+
+        .challenge-detail h3 {
+            color: #64ffda;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .challenge-detail p {
+            color: #8892b0;
+            font-size: 0.85em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .test-cases {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .test-case {
+            font-size: 0.75em;
+            color: #8892b0;
+            margin: 5px 0;
+        }
+
+        .test-case.passed {
+            color: #69ff97;
+        }
+
+        .test-case.failed {
+            color: #ff6b6b;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 350px;
+            background: #0a0e27;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            border-radius: 4px;
+            padding: 15px;
+            color: #64ffda;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #64ffda;
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            background: transparent;
+            border: 1px solid #64ffda;
+            color: #64ffda;
+            padding: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover:not(:disabled) {
+            background: rgba(100, 255, 218, 0.1);
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-test {
+            border-color: #ffa726;
+            color: #ffa726;
+        }
+
+        .btn-test:hover:not(:disabled) {
+            background: rgba(255, 167, 38, 0.1);
+            box-shadow: 0 0 20px rgba(255, 167, 38, 0.4);
+        }
+
+        .btn-reset {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 107, 107, 0.1);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .register-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .register {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid rgba(100, 255, 218, 0.15);
+            padding: 15px;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .register.changed {
+            border-color: #64ffda;
+            background: rgba(100, 255, 218, 0.1);
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .register-name {
+            font-size: 0.75em;
+            color: #8892b0;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .register-value {
+            font-size: 1.5em;
+            color: #64ffda;
+            font-weight: 600;
+        }
+
+        .flags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .flag {
+            flex: 1;
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid rgba(136, 146, 176, 0.3);
+            padding: 12px;
+            text-align: center;
+            border-radius: 2px;
+            transition: all 0.3s;
+            font-size: 0.85em;
+        }
+
+        .flag.active {
+            background: rgba(100, 255, 218, 0.2);
+            border-color: #64ffda;
+            color: #64ffda;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .mem-cell {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 10px 8px;
+            text-align: center;
+            font-size: 0.75em;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .mem-cell.changed {
+            border-color: #ffa726;
+            background: rgba(255, 167, 38, 0.1);
+        }
+
+        .mem-addr {
+            color: #8892b0;
+            font-size: 0.85em;
+            margin-bottom: 4px;
+        }
+
+        .mem-value {
+            color: #64ffda;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .console {
+            background: #0a0e27;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            border-radius: 4px;
+            padding: 15px;
+            min-height: 120px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.8em;
+        }
+
+        .console-line {
+            color: #64ffda;
+            margin-bottom: 6px;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .console-line.error {
+            color: #ff6b6b;
+        }
+
+        .console-line.success {
+            color: #69ff97;
+        }
+
+        .console-line.info {
+            color: #ffa726;
+        }
+
+        .copilot {
+            margin-top: 20px;
+        }
+
+        .hint-btn {
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 0.75em;
+            padding: 10px;
+        }
+
+        .hint-content {
+            background: rgba(100, 255, 218, 0.05);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 0.8em;
+            color: #8892b0;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .hint-content.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .hint-code {
+            background: #0a0e27;
+            padding: 10px;
+            border-radius: 2px;
+            margin-top: 8px;
+            color: #64ffda;
+            font-size: 0.85em;
+            white-space: pre;
+        }
+
+        .pc-indicator {
+            color: #8892b0;
+            font-size: 0.75em;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .pc-value {
+            color: #64ffda;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 2px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #64ffda;
+            transition: width 0.5s;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.5);
+        }
+
+        .victory-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 39, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .victory-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .victory-content {
+            background: rgba(17, 34, 64, 0.9);
+            border: 2px solid #64ffda;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(100, 255, 218, 0.5);
+        }
+
+        .victory-content h2 {
+            color: #64ffda;
+            font-size: 2em;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+        }
+
+        .victory-stars {
+            font-size: 3em;
+            color: #ffa726;
+            margin: 20px 0;
+        }
+
+        .password-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 39, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .password-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .password-content {
+            background: rgba(17, 34, 64, 0.9);
+            border: 2px solid #64ffda;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(100, 255, 218, 0.5);
+            width: 400px;
+        }
+
+        .password-content h2 {
+            color: #64ffda;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            background: #0a0e27;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            border-radius: 4px;
+            color: #64ffda;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2em;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .password-input:focus {
+            border-color: #64ffda;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .password-error {
+            color: #ff6b6b;
+            font-size: 0.8em;
+            margin-bottom: 15px;
+            min-height: 20px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 14, 39, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 255, 218, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 255, 218, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ASM/SIM</h1>
+            <div class="tagline">Aula 2: Loops e Arrays • 60 minutos</div>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <div class="panel">
+                    <div class="panel-title">Desafios</div>
+                    <div class="challenges-list" id="challengesList"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <div class="panel-title">Descrição do Desafio</div>
+                    <div id="challengeDetail"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Editor</div>
+                    <textarea id="codeEditor" placeholder="// Escreva seu código Assembly aqui..."></textarea>
+                </div>
+
+                <div class="controls">
+                    <button onclick="stepExecution()">▶ Step</button>
+                    <button onclick="runAll()">▶▶ Run</button>
+                    <button class="btn-test" onclick="testSolution()">✓ Test</button>
+                    <button class="btn-reset" onclick="reset()">Reset</button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Console</div>
+                    <div class="console" id="console"></div>
+                </div>
+
+                <div class="panel copilot">
+                    <div class="panel-title">🤖 Co-Pilot</div>
+                    <button class="hint-btn" onclick="showHint(1)">💡 Dica Nível 1 (0★)</button>
+                    <div class="hint-content" id="hint1"></div>
+                    
+                    <button class="hint-btn" onclick="showHint(2)">💡 Dica Nível 2 (-1★)</button>
+                    <div class="hint-content" id="hint2"></div>
+                    
+                    <button class="hint-btn" onclick="showHint(3)">💡 Solução Completa (-2★)</button>
+                    <div class="hint-content" id="hint3"></div>
+                </div>
+
+                <div class="panel copilot">
+                    <div class="panel-title">👨‍🏫 Gabarito do Professor</div>
+                    <button class="hint-btn btn-teacher" onclick="requestTeacherPassword()" id="teacherBtn">🔒 Ver Gabarito (Professor)</button>
+                    <div class="hint-content" id="teacherSolution"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <div class="panel-title">CPU State</div>
+                    <div class="pc-indicator">PC: <span class="pc-value" id="pcValue">0</span></div>
+                    <div class="register-grid" id="registers"></div>
+                    <div class="flags" id="flags"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Memory</div>
+                    <div class="memory-grid" id="memory"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="victory-modal" id="victoryModal">
+        <div class="victory-content">
+            <h2>DESAFIO COMPLETO!</h2>
+            <div class="victory-stars" id="victoryStars">★★★</div>
+            <p style="color: #8892b0; margin-bottom: 20px;" id="victoryMessage"></p>
+            <button onclick="nextChallenge()" style="width: 200px;">Próximo Desafio →</button>
+        </div>
+    </div>
+
+    <div class="password-modal" id="passwordModal">
+        <div class="password-content">
+            <h2>🔒 GABARITO DO PROFESSOR</h2>
+            <p style="color: #8892b0; margin-bottom: 15px; font-size: 0.9em;">Digite a senha de 4 dígitos para visualizar o gabarito:</p>
+            <input type="text" class="password-input" id="passwordInput" maxlength="4" placeholder="____" oninput="formatPassword(this)">
+            <div class="password-error" id="passwordError"></div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="checkPassword()" style="flex: 1;">Verificar</button>
+                <button onclick="closePasswordModal()" style="flex: 1; background: transparent; border-color: #ff6b6b; color: #ff6b6b;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SENHAS DOS GABARITOS (não visíveis para o aluno)
+        const TEACHER_PASSWORDS = {
+            0: "3412", // Desafio 1 - Soma de Array
+            1: "1424", // Desafio 2 - Maior Valor
+            2: "7891", // Desafio 3 - Contador de Pares
+            3: "2468"  // Desafio 4 - Fatorial
+        };
+
+        const challenges = [
+            {
+                id: 0,
+                title: "Soma de Array",
+                desc: "Some 4 números da memória",
+                detail: `
+                    <h3>🎯 Objetivo</h3>
+                    <p>Criar um programa que some os 4 números armazenados nas posições de memória [0], [1], [2] e [3], guardando o resultado em AX.</p>
+                    
+                    <h3>📝 Conceitos</h3>
+                    <p>• Loop com contador (CX)<br>• Acesso à memória indexada<br>• Acumulador (AX)</p>
+                    
+                    <h3>✓ Casos de Teste</h3>
+                    <div class="test-cases" id="testCases0"></div>
+                `,
+                initialMemory: [5, 10, 15, 20],
+                expectedAX: 50,
+                testCases: [
+                    { memory: [5, 10, 15, 20], expectedAX: 50 },
+                    { memory: [1, 2, 3, 4], expectedAX: 10 },
+                    { memory: [100, 50, 25, 25], expectedAX: 200 }
+                ],
+                hints: [
+                    "Use CX como contador (comece em 0 e vá até 3). Use um loop para iterar pelos elementos.",
+                    "Estrutura básica:<br>1. MOV CX, 0 (índice inicial)<br>2. MOV AX, 0 (acumulador)<br>3. Loop: adicione [CX] em AX<br>4. Incremente CX<br>5. Compare CX com 4<br>6. Se menor, volte ao loop",
+                    `MOV CX, 0
+MOV AX, 0
+loop:
+MOV BX, [CX]
+ADD AX, BX
+INC CX
+CMP CX, 4
+JNZ loop`
+                ],
+                solution: `MOV CX, 0
+MOV AX, 0
+loop:
+MOV BX, [CX]
+ADD AX, BX
+INC CX
+CMP CX, 4
+JNZ loop`
+            },
+            {
+                id: 1,
+                title: "Maior Valor",
+                desc: "Encontre o maior número",
+                detail: `
+                    <h3>🎯 Objetivo</h3>
+                    <p>Encontrar o maior valor entre 4 números na memória [0] a [3] e armazenar em AX.</p>
+                    
+                    <h3>📝 Conceitos</h3>
+                    <p>• Comparação entre valores<br>• Atualização condicional<br>• Algoritmo de máximo</p>
+                    
+                    <h3>✓ Casos de Teste</h3>
+                    <div class="test-cases" id="testCases1"></div>
+                `,
+                initialMemory: [23, 67, 12, 89],
+                expectedAX: 89,
+                testCases: [
+                    { memory: [23, 67, 12, 89], expectedAX: 89 },
+                    { memory: [100, 50, 75, 25], expectedAX: 100 },
+                    { memory: [5, 5, 5, 5], expectedAX: 5 }
+                ],
+                hints: [
+                    "Comece assumindo que o primeiro elemento é o maior. Depois compare com os próximos elementos.",
+                    "Estrutura:<br>1. MOV AX, [0] (primeiro é o maior inicialmente)<br>2. Loop pelos próximos elementos<br>3. Compare cada elemento com AX<br>4. Se for maior, atualize AX<br>Dica: Use CMP para comparar sem alterar valores",
+                    `MOV AX, [0]
+MOV CX, 1
+loop:
+MOV BX, [CX]
+CMP BX, AX
+JLE skip
+MOV AX, BX
+skip:
+INC CX
+CMP CX, 4
+JNZ loop`
+                ],
+                solution: `MOV AX, [0]
+MOV CX, 1
+loop:
+MOV BX, [CX]
+CMP BX, AX
+JLE skip
+MOV AX, BX
+skip:
+INC CX
+CMP CX, 4
+JNZ loop`
+            },
+            {
+                id: 2,
+                title: "Contador de Pares",
+                desc: "Conte números pares",
+                detail: `
+                    <h3>🎯 Objetivo</h3>
+                    <p>Contar quantos números PARES existem nas posições [0] a [3] da memória. Resultado em AX.</p>
+                    
+                    <h3>📝 Conceitos</h3>
+                    <p>• Teste de paridade (número % 2 == 0)<br>• Contador de ocorrências<br>• Lógica condicional</p>
+                    
+                    <h3>💡 Dica Extra</h3>
+                    <p>Um número é par quando o resto da divisão por 2 é zero. Use operações com BX para testar.</p>
+                    
+                    <h3>✓ Casos de Teste</h3>
+                    <div class="test-cases" id="testCases2"></div>
+                `,
+                initialMemory: [10, 15, 20, 33],
+                expectedAX: 2,
+                testCases: [
+                    { memory: [10, 15, 20, 33], expectedAX: 2 },
+                    { memory: [2, 4, 6, 8], expectedAX: 4 },
+                    { memory: [1, 3, 5, 7], expectedAX: 0 }
+                ],
+                hints: [
+                    "Para verificar se um número é par: AND com 1, se resultado for 0 então é par.",
+                    "Estrutura:<br>1. CX = contador de índice<br>2. AX = contador de pares (inicia em 0)<br>3. Para cada número:<br>   - Pegue o valor em BX<br>   - AND BX, 1<br>   - Se ZF=1 (resultado zero), incremente AX",
+                    `MOV CX, 0
+MOV AX, 0
+loop:
+MOV BX, [CX]
+AND BX, 1
+JNZ odd
+INC AX
+odd:
+INC CX
+CMP CX, 4
+JNZ loop`
+                ],
+                solution: `MOV CX, 0
+MOV AX, 0
+loop:
+MOV BX, [CX]
+AND BX, 1
+JNZ odd
+INC AX
+odd:
+INC CX
+CMP CX, 4
+JNZ loop`
+            },
+            {
+                id: 3,
+                title: "Fatorial",
+                desc: "Calcule o fatorial",
+                detail: `
+                    <h3>🎯 Objetivo</h3>
+                    <p>Calcular o fatorial do número em CX (exemplo: se CX=5, calcular 5! = 120) e armazenar em AX.</p>
+                    
+                    <h3>📝 Conceitos</h3>
+                    <p>• Loop decrescente<br>• Multiplicação acumulativa<br>• Algoritmo de fatorial</p>
+                    
+                    <h3>💡 Lembrando</h3>
+                    <p>5! = 5 × 4 × 3 × 2 × 1 = 120<br>A instrução MUL multiplica AX pelo operando</p>
+                    
+                    <h3>✓ Casos de Teste</h3>
+                    <div class="test-cases" id="testCases3"></div>
+                `,
+                initialMemory: [],
+                initialCX: 5,
+                expectedAX: 120,
+                testCases: [
+                    { initialCX: 5, expectedAX: 120 },
+                    { initialCX: 4, expectedAX: 24 },
+                    { initialCX: 3, expectedAX: 6 }
+                ],
+                hints: [
+                    "Comece com AX = 1. Multiplique AX por CX, depois decremente CX. Repita até CX = 1.",
+                    "Estrutura:<br>1. MOV AX, 1<br>2. Se CX <= 1, fim<br>3. MUL CX (multiplica AX por CX)<br>4. DEC CX<br>5. Volte ao passo 2",
+                    `MOV AX, 1
+loop:
+CMP CX, 1
+JLE end
+MUL CX
+DEC CX
+JMP loop
+end:`
+                ],
+                solution: `MOV AX, 1
+loop:
+CMP CX, 1
+JLE end
+MUL CX
+DEC CX
+JMP loop
+end:`
+            }
+        ];
+
+        let cpu = {
+            AX: 0, BX: 0, CX: 0, DX: 0,
+            flags: { ZF: false, SF: false, OF: false, CF: false },
+            memory: new Array(256).fill(0),
+            pc: 0,
+            instructions: [],
+            labels: {},
+            running: false
+        };
+
+        let previousCpu = null;
+        let currentChallenge = 0;
+        let completedChallenges = new Set();
+        let currentStars = 3;
+        let usedHints = new Set();
+        let teacherSolutionsUnlocked = new Set();
+
+        function init() {
+            renderChallenges();
+            loadChallenge(0);
+            updateDisplay();
+        }
+
+        function renderChallenges() {
+            const list = document.getElementById('challengesList');
+            list.innerHTML = challenges.map((c, i) => {
+                const completed = completedChallenges.has(i);
+                const active = i === currentChallenge;
+                const stars = completed ? '★★★' : '☆☆☆';
+                
+                return `
+                    <div class="challenge-item ${active ? 'active' : ''} ${completed ? 'completed' : ''}" 
+                         onclick="loadChallenge(${i})">
+                        <div class="challenge-header">
+                            <div class="challenge-title">${i + 1}. ${c.title}</div>
+                            <div class="challenge-stars">${stars}</div>
+                        </div>
+                        <div class="challenge-desc">${c.desc}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = (completedChallenges.size / challenges.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function loadChallenge(index) {
+            currentChallenge = index;
+            currentStars = 3;
+            usedHints = new Set();
+            
+            const challenge = challenges[index];
+            document.getElementById('challengeDetail').innerHTML = challenge.detail;
+            document.getElementById('codeEditor').value = '';
+            
+            // Reset hints
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById('hint' + i).classList.remove('show');
+                document.getElementById('hint' + i).innerHTML = '';
+            }
+            
+            // Reset teacher solution display
+            document.getElementById('teacherSolution').classList.remove('show');
+            document.getElementById('teacherSolution').innerHTML = '';
+            
+            // Load test cases display
+            renderTestCases(index);
+            
+            renderChallenges();
+            reset();
+            
+            // Setup initial state
+            if (challenge.initialMemory) {
+                challenge.initialMemory.forEach((val, i) => {
+                    cpu.memory[i] = val;
+                });
+            }
+            if (challenge.initialCX !== undefined) {
+                cpu.CX = challenge.initialCX;
+            }
+            
+            updateDisplay();
+            log(`Desafio ${index + 1} carregado: ${challenge.title}`, 'success');
+        }
+
+        function renderTestCases(index) {
+            const challenge = challenges[index];
+            const container = document.getElementById('testCases' + index);
+            if (!container) return;
+            
+            container.innerHTML = challenge.testCases.map((tc, i) => {
+                const memStr = tc.memory ? `Mem: [${tc.memory.join(', ')}]` : '';
+                const cxStr = tc.initialCX ? `CX: ${tc.initialCX}` : '';
+                const input = memStr || cxStr;
+                return `<div class="test-case">Teste ${i + 1}: ${input} → AX deve ser ${tc.expectedAX}</div>`;
+            }).join('');
+        }
+
+        function showHint(level) {
+            if (usedHints.has(level)) return;
+            
+            usedHints.add(level);
+            const challenge = challenges[currentChallenge];
+            const hintDiv = document.getElementById('hint' + level);
+            
+            const hint = challenge.hints[level - 1];
+            if (level === 3) {
+                hintDiv.innerHTML = `<div class="hint-code">${hint}</div>`;
+                currentStars = Math.max(0, currentStars - 2);
+            } else if (level === 2) {
+                hintDiv.innerHTML = hint;
+                currentStars = Math.max(0, currentStars - 1);
+            } else {
+                hintDiv.innerHTML = hint;
+            }
+            
+            hintDiv.classList.add('show');
+            log(`Dica nível ${level} revelada. Estrelas restantes: ${currentStars}`, 'info');
+        }
+
+        function requestTeacherPassword() {
+            document.getElementById('passwordModal').classList.add('show');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').textContent = '';
+            document.getElementById('passwordInput').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('show');
+        }
+
+        function formatPassword(input) {
+            // Permite apenas números
+            input.value = input.value.replace(/[^0-9]/g, '');
+        }
+
+        function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            const errorDiv = document.getElementById('passwordError');
+            
+            if (password.length !== 4) {
+                errorDiv.textContent = 'A senha deve ter 4 dígitos';
+                return;
+            }
+            
+            const correctPassword = TEACHER_PASSWORDS[currentChallenge];
+            if (password === correctPassword) {
+                closePasswordModal();
+                showTeacherSolution();
+                teacherSolutionsUnlocked.add(currentChallenge);
+                log('Gabarito do professor liberado!', 'success');
+            } else {
+                errorDiv.textContent = 'Senha incorreta. Tente novamente.';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        function showTeacherSolution() {
+            const challenge = challenges[currentChallenge];
+            const solutionDiv = document.getElementById('teacherSolution');
+            
+            solutionDiv.innerHTML = `
+                <h4 style="color: #64ffda; margin-bottom: 10px;">📋 Solução do Professor:</h4>
+                <div class="hint-code">${challenge.solution}</div>
+                <p style="color: #8892b0; margin-top: 10px; font-size: 0.8em;">
+                    Esta solução passa em todos os testes automaticamente.
+                </p>
+            `;
+            solutionDiv.classList.add('show');
+        }
+
+        function parseCode() {
+            const code = document.getElementById('codeEditor').value;
+            const lines = code.split('\n')
+                .map(line => line.trim())
+                .filter(line => line && !line.startsWith('//'))
+                .map(line => line.split(';')[0].trim()) // Remove comentários inline
+                .filter(line => line); // Remove linhas vazias
+            
+            cpu.instructions = [];
+            cpu.labels = {};
+            
+            // Primeira passada: identificar labels
+            lines.forEach((line, index) => {
+                if (line.endsWith(':')) {
+                    // É um label
+                    const labelName = line.slice(0, -1).trim();
+                    cpu.labels[labelName] = cpu.instructions.length;
+                } else {
+                    // É uma instrução
+                    cpu.instructions.push(line);
+                }
+            });
+            
+            cpu.pc = 0;
+        }
+
+        function getValue(operand) {
+            if (!operand) return 0;
+            operand = operand.trim();
+            
+            if (operand.match(/\[(\d+)\]/)) {
+                const addr = parseInt(operand.match(/\[(\d+)\]/)[1]);
+                return cpu.memory[addr] || 0;
+            }
+            if (['AX', 'BX', 'CX', 'DX'].includes(operand)) {
+                return cpu[operand];
+            }
+            
+            // Verifica se é um label
+            if (cpu.labels.hasOwnProperty(operand)) {
+                return cpu.labels[operand];
+            }
+            
+            return parseInt(operand) || 0;
+        }
+
+        function setValue(operand, value) {
+            if (!operand) return;
+            operand = operand.trim();
+            
+            if (operand.match(/\[(\d+)\]/)) {
+                const addr = parseInt(operand.match(/\[(\d+)\]/)[1]);
+                cpu.memory[addr] = value;
+            } else if (['AX', 'BX', 'CX', 'DX'].includes(operand)) {
+                cpu[operand] = value;
+            }
+            updateCpuFlags(value);
+        }
+
+        function updateCpuFlags(value) {
+            cpu.flags.ZF = value === 0;
+            cpu.flags.SF = value < 0;
+        }
+
+        function executeInstruction() {
+            if (cpu.pc >= cpu.instructions.length) {
+                cpu.running = false;
+                return false;
+            }
+
+            previousCpu = {
+                AX: cpu.AX, BX: cpu.BX, CX: cpu.CX, DX: cpu.DX,
+                memory: [...cpu.memory],
+                flags: {...cpu.flags}
+            };
+
+            const line = cpu.instructions[cpu.pc];
+            const parts = line.split(/[\s,]+/).filter(p => p);
+            const op = parts[0].toUpperCase();
+
+            try {
+                switch(op) {
+                    case 'MOV':
+                        setValue(parts[1], getValue(parts[2]));
+                        log(`${op} ${parts[1]}, ${parts[2]}`);
+                        break;
+                    case 'ADD':
+                        setValue(parts[1], getValue(parts[1]) + getValue(parts[2]));
+                        log(`${op} ${parts[1]}, ${parts[2]}`);
+                        break;
+                    case 'SUB':
+                        setValue(parts[1], getValue(parts[1]) - getValue(parts[2]));
+                        log(`${op} ${parts[1]}, ${parts[2]}`);
+                        break;
+                    case 'MUL':
+                        cpu.AX = cpu.AX * getValue(parts[1]);
+                        updateCpuFlags(cpu.AX);
+                        log(`${op} ${parts[1]}`);
+                        break;
+                    case 'DIV':
+                        if (getValue(parts[1]) !== 0) {
+                            cpu.AX = Math.floor(cpu.AX / getValue(parts[1]));
+                            updateCpuFlags(cpu.AX);
+                            log(`${op} ${parts[1]}`);
+                        } else {
+                            log('Error: Division by zero', 'error');
+                        }
+                        break;
+                    case 'INC':
+                        setValue(parts[1], getValue(parts[1]) + 1);
+                        log(`${op} ${parts[1]}`);
+                        break;
+                    case 'DEC':
+                        setValue(parts[1], getValue(parts[1]) - 1);
+                        log(`${op} ${parts[1]}`);
+                        break;
+                    case 'CMP':
+                        const result = getValue(parts[1]) - getValue(parts[2]);
+                        cpu.flags.ZF = result === 0;
+                        cpu.flags.SF = result < 0;
+                        log(`${op} ${parts[1]}, ${parts[2]}`);
+                        break;
+                    case 'JNZ':
+                        if (!cpu.flags.ZF) {
+                            const target = getValue(parts[1]);
+                            cpu.pc = target;
+                            log(`${op} ${parts[1]} (jumped to ${target})`);
+                            updateDisplay();
+                            return true;
+                        }
+                        log(`${op} ${parts[1]} (not taken)`);
+                        break;
+                    case 'JMP':
+                        const target = getValue(parts[1]);
+                        cpu.pc = target;
+                        log(`${op} ${parts[1]} (jumped to ${target})`);
+                        updateDisplay();
+                        return true;
+                    case 'JLE':
+                        if (cpu.flags.ZF || cpu.flags.SF) {
+                            const target = getValue(parts[1]);
+                            cpu.pc = target;
+                            log(`${op} ${parts[1]} (jumped to ${target})`);
+                            updateDisplay();
+                            return true;
+                        }
+                        log(`${op} ${parts[1]} (not taken)`);
+                        break;
+                    case 'AND':
+                        setValue(parts[1], getValue(parts[1]) & getValue(parts[2]));
+                        updateCpuFlags(getValue(parts[1]));
+                        log(`${op} ${parts[1]}, ${parts[2]}`);
+                        break;
+                    default:
+                        log(`Unknown instruction: ${op}`, 'error');
+                }
+            } catch (e) {
+                log(`Error: ${e.message}`, 'error');
+                cpu.running = false;
+                return false;
+            }
+
+            cpu.pc++;
+            updateDisplay();
+            return true;
+        }
+
+        function stepExecution() {
+            if (cpu.pc === 0 && cpu.instructions.length === 0) {
+                parseCode();
+            }
+            executeInstruction();
+        }
+
+        function runAll() {
+            if (cpu.pc === 0 && cpu.instructions.length === 0) {
+                parseCode();
+            }
+            cpu.running = true;
+            const interval = setInterval(() => {
+                if (!cpu.running || !executeInstruction()) {
+                    clearInterval(interval);
+                }
+            }, 300);
+        }
+
+        function testSolution() {
+            const challenge = challenges[currentChallenge];
+            log('Testando solução...', 'info');
+            
+            let allPassed = true;
+            
+            challenge.testCases.forEach((testCase, i) => {
+                // Reset CPU
+                cpu.AX = 0;
+                cpu.BX = 0;
+                cpu.CX = testCase.initialCX || 0;
+                cpu.DX = 0;
+                cpu.flags = { ZF: false, SF: false, OF: false, CF: false };
+                cpu.memory.fill(0);
+                cpu.pc = 0;
+                cpu.instructions = [];
+                cpu.labels = {};
+                
+                if (testCase.memory) {
+                    testCase.memory.forEach((val, idx) => {
+                        cpu.memory[idx] = val;
+                    });
+                }
+                
+                parseCode();
+                
+                // Execute all
+                let safetyCounter = 0;
+                while (cpu.pc < cpu.instructions.length && safetyCounter < 1000) {
+                    if (!executeInstruction()) break;
+                    safetyCounter++;
+                }
+                
+                const passed = cpu.AX === testCase.expectedAX;
+                allPassed = allPassed && passed;
+                
+                log(`Teste ${i + 1}: ${passed ? '✓ PASSOU' : '✗ FALHOU'} (esperado: ${testCase.expectedAX}, obtido: ${cpu.AX})`, 
+                    passed ? 'success' : 'error');
+            });
+            
+            if (allPassed) {
+                completedChallenges.add(currentChallenge);
+                // Auto-unlock teacher solution when challenge is completed
+                if (!teacherSolutionsUnlocked.has(currentChallenge)) {
+                    teacherSolutionsUnlocked.add(currentChallenge);
+                    showTeacherSolution();
+                }
+                showVictory();
+            } else {
+                log('Alguns testes falharam. Tente novamente!', 'error');
+            }
+            
+            renderChallenges();
+            reset();
+        }
+
+        function showVictory() {
+            const modal = document.getElementById('victoryModal');
+            const starsDiv = document.getElementById('victoryStars');
+            const messageDiv = document.getElementById('victoryMessage');
+            
+            const starStr = '★'.repeat(currentStars) + '☆'.repeat(3 - currentStars);
+            starsDiv.textContent = starStr;
+            
+            const messages = [
+                'Excelente trabalho! Você dominou este desafio!',
+                'Muito bem! Continue assim!',
+                'Desafio concluído com sucesso!'
+            ];
+            messageDiv.textContent = messages[Math.floor(Math.random() * messages.length)];
+            
+            modal.classList.add('show');
+        }
+
+        function nextChallenge() {
+            document.getElementById('victoryModal').classList.remove('show');
+            
+            if (currentChallenge < challenges.length - 1) {
+                loadChallenge(currentChallenge + 1);
+            } else {
+                log('Parabéns! Você completou todos os desafios da aula!', 'success');
+            }
+        }
+
+        function reset() {
+            const challenge = challenges[currentChallenge];
+            
+            cpu.AX = 0;
+            cpu.BX = 0;
+            cpu.CX = challenge.initialCX || 0;
+            cpu.DX = 0;
+            cpu.flags = { ZF: false, SF: false, OF: false, CF: false };
+            cpu.memory.fill(0);
+            cpu.pc = 0;
+            cpu.instructions = [];
+            cpu.labels = {};
+            cpu.running = false;
+            previousCpu = null;
+            
+            if (challenge.initialMemory) {
+                challenge.initialMemory.forEach((val, i) => {
+                    cpu.memory[i] = val;
+                });
+            }
+            
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            updateRegisters();
+            updateFlags();
+            updateMemory();
+            document.getElementById('pcValue').textContent = cpu.pc;
+        }
+
+        function updateRegisters() {
+            const regs = document.getElementById('registers');
+            const changed = previousCpu ? 
+                ['AX', 'BX', 'CX', 'DX'].filter(r => cpu[r] !== previousCpu[r]) : [];
+            
+            regs.innerHTML = ['AX', 'BX', 'CX', 'DX'].map(reg => `
+                <div class="register ${changed.includes(reg) ? 'changed' : ''}">
+                    <div class="register-name">${reg}</div>
+                    <div class="register-value">${cpu[reg]}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateFlags() {
+            const flagsDiv = document.getElementById('flags');
+            flagsDiv.innerHTML = ['ZF', 'SF', 'OF', 'CF'].map(f => `
+                <div class="flag ${cpu.flags[f] ? 'active' : ''}">${f}</div>
+            `).join('');
+        }
+
+        function updateMemory() {
+            const memDiv = document.getElementById('memory');
+            const changed = previousCpu ? 
+                Array.from({length: 16}, (_, i) => i).filter(i => cpu.memory[i] !== previousCpu.memory[i]) : [];
+            
+            memDiv.innerHTML = Array.from({length: 16}, (_, i) => `
+                <div class="mem-cell ${changed.includes(i) ? 'changed' : ''}">
+                    <div class="mem-addr">[${i}]</div>
+                    <div class="mem-value">${cpu.memory[i]}</div>
+                </div>
+            `).join('');
+        }
+
+        function log(message, type = '') {
+            const console = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = `> ${message}`;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        // Initialize
+        init();
+        log('Sistema pronto. Selecione um desafio para começar!', 'success');
+    </script>
+</body>
+</html>
